@@ -1,0 +1,182 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
+plugins {
+    id 'java'
+    id 'org.jetbrains.kotlin.jvm' version '2.5.0'
+    id 'base'
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+defaultTasks 'build'
+
+group = 'org.Fluxoah'
+def pluginVersion = (findProperty('pluginVersion') ?: '1.0.0').toString()
+def paperApiVersion = (findProperty('paperApiVersion') ?: '1.21.1-R0.1-SNAPSHOT').toString()
+def purpurApiVersion = (findProperty('purpurApiVersion') ?: '1.21.1-R0.1-SNAPSHOT').toString()
+def foliaApiVersion = (findProperty('foliaApiVersion') ?: '1.21.4-R0.1-SNAPSHOT').toString()
+def apiVersion = (findProperty('apiVersion') ?: '1.21').toString()
+def semVerPattern = '^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$'
+if (!(pluginVersion ==~ semVerPattern)) {
+    throw new GradleException("pluginVersion must use MAJOR.MINOR.PATCH: $pluginVersion")
+}
+version = pluginVersion
+description = 'AuthGuard - secure, lightweight Minecraft authentication plugin for Paper, Purpur, Spigot, Bukkit and Folia.'
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+    maven {
+        name = 'spigot'
+        url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/'
+    }
+    maven {
+        name = 'purpur'
+        url = 'https://repo.purpurmc.org/snapshots'
+        content {
+            includeGroup 'org.purpurmc.purpur'
+        }
+    }
+}
+
+configurations {
+    bukkitApiCompileOnly
+    purpurApiCompileOnly
+    foliaApiCompileOnly
+}
+
+dependencies {
+    compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+
+    bukkitApiCompileOnly 'org.spigotmc:spigot-api:1.21.1-R0.1-SNAPSHOT'
+    bukkitApiCompileOnly 'org.jetbrains:annotations:24.1.0'
+    bukkitApiCompileOnly files('libs/bcprov-jdk18on-1.81.jar')
+    bukkitApiCompileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.5.0'
+
+    purpurApiCompileOnly "org.purpurmc.purpur:purpur-api:${purpurApiVersion}"
+    purpurApiCompileOnly 'org.jetbrains:annotations:24.1.0'
+    purpurApiCompileOnly files('libs/bcprov-jdk18on-1.81.jar')
+    purpurApiCompileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.5.0'
+
+    foliaApiCompileOnly "dev.folia:folia-api:${foliaApiVersion}"
+    foliaApiCompileOnly 'org.jetbrains:annotations:24.1.0'
+    foliaApiCompileOnly files('libs/bcprov-jdk18on-1.81.jar')
+    foliaApiCompileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.5.0'
+
+    // Kotlin runtime, shaded into the final jar so no server-side install is needed.
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+
+    // Vendored runtime dependencies (shaded into the final jar).
+    implementation files('libs/bcprov-jdk18on-1.81.jar')
+    implementation files('libs/sqlite-jdbc-3.49.1.0.jar')
+
+    testImplementation 'com.github.seeseemelk:MockBukkit-v1.21:3.133.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.1'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(21)
+    options.compilerArgs.add('-Xlint:deprecation,unchecked')
+}
+
+tasks.withType(KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+    }
+}
+
+// Dedicated source sets recompile the main Kotlin sources against each supported
+// API artifact. The Kotlin plugin creates the matching compile<Name>Kotlin tasks,
+// so no manual KotlinCompile instantiation is needed.
+sourceSets {
+    spigotVerify {
+        kotlin.srcDirs = ['src/main/kotlin']
+        compileClasspath = configurations.bukkitApiCompileOnly
+    }
+    purpurVerify {
+        kotlin.srcDirs = ['src/main/kotlin']
+        compileClasspath = configurations.purpurApiCompileOnly
+    }
+    foliaVerify {
+        kotlin.srcDirs = ['src/main/kotlin']
+        compileClasspath = configurations.foliaApiCompileOnly
+    }
+}
+
+tasks.register('compileBukkitApi') {
+    group = 'verification'
+    description = 'Compiles all sources against the Spigot/Bukkit API baseline.'
+    dependsOn tasks.named('compileSpigotVerifyKotlin')
+}
+
+tasks.register('compilePurpurApi') {
+    group = 'verification'
+    description = 'Compiles all sources against the Purpur API baseline.'
+    dependsOn tasks.named('compilePurpurVerifyKotlin')
+}
+
+tasks.register('compileFoliaApi') {
+    group = 'verification'
+    description = 'Compiles all sources against the Folia API baseline.'
+    dependsOn tasks.named('compileFoliaVerifyKotlin')
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('compileBukkitApi')
+    dependsOn tasks.named('compilePurpurApi')
+    dependsOn tasks.named('compileFoliaApi')
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+def renderedVersion = version.toString()
+def renderedApiVersion = apiVersion
+def renderedFoliaSupported = 'true'
+
+processResources {
+    filesMatching('plugin.yml') {
+        expand(
+                version: renderedVersion,
+                apiVersion: renderedApiVersion,
+                foliaSupported: renderedFoliaSupported
+        )
+    }
+}
+
+// Shade vendored dependencies into the final jar.
+jar {
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    } {
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/MANIFEST.MF'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    archiveFileName.set("AuthGuard-${renderedVersion}.jar")
+    manifest {
+        attributes(
+                'Implementation-Title': 'AuthGuard',
+                'Implementation-Version': project.version
+        )
+    }
+}
+
+def outputJar = tasks.named('jar').get().archiveFile.get().asFile
+
+tasks.register('buildAll') {
+    group = 'build'
+    description = 'Builds the AuthGuard jar.'
+    dependsOn tasks.named('jar')
+    doLast {
+        println "Built ${outputJar}"
+    }
+}

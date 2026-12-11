@@ -1,0 +1,111 @@
+# AuthGuard messages
+# Theme: cyan accents (<aqua>), soft gray text (#D7D7D7), and white command syntax.
+# The prefix keeps grey brackets with small-capital A and G glyphs.
+# Literal angle brackets are written as \\<...> so MiniMessage displays them.
+
+messages-version: 5
+prefix: "<gray>[</gray><aqua>ᴀ</aqua><white>ɢ</white><gray>]</gray>"
+
+register:
+  required: "<#D7D7D7>New here? Register with</#D7D7D7> <white>/register \\<password> \\<password></white>"
+  usage: "<gray>Usage:</gray> <white>/register \\<password> \\<confirmPassword></white>"
+  mismatch: "<red>Those passwords do not match.</red> <gray>Try again.</gray>"
+  already: "<red>That account already exists.</red> <gray>Use</gray> <white>/login \\<password></white> <gray>instead.</gray>"
+  already-authenticated: "<gray>You are already logged in.</gray>"
+  too-many: "<red>Too many registrations from your IP.</red> <gray>Please try again later.</gray>"
+  success: "<aqua>Account created.</aqua> <#D7D7D7>Welcome to the server.</#D7D7D7>"
+
+login:
+  required: "<#D7D7D7>Welcome back! Log in with</#D7D7D7> <white>/login \\<password></white>"
+  usage: "<gray>Usage:</gray> <white>/login \\<password></white>"
+  wrong: "<red>Incorrect password.</red> <gray>Please try again.</gray>"
+  not-registered: "<red>No account found.</red> <gray>Register with</gray> <white>/register \\<password> \\<password></white><gray>.</gray>"
+  success: "<aqua>Welcome back.</aqua> <#D7D7D7>You are now logged in.</#D7D7D7>"
+  session-restored: "<aqua>Welcome back.</aqua> <#D7D7D7>Your session was restored.</#D7D7D7>"
+  bypass: "<aqua>Trusted account.</aqua> <gray>Authentication bypassed.</gray>"
+  already-authenticated: "<gray>You are already logged in.</gray>"
+
+changepassword:
+  usage: "<gray>Usage:</gray> <white>/changepassword \\<player> \\<newPassword></white> <gray>(admin only)</gray>"
+  wrong-old: "<red>Your current password is incorrect.</red>"
+  same-as-old: "<red>The new password must be different from the old one.</red>"
+  success: "<aqua>Password changed.</aqua> <#D7D7D7>The player will need to log in again.</#D7D7D7>"
+
+logout:
+  success: "<aqua>Logged out.</aqua> <#D7D7D7>Use</#D7D7D7> <white>/login \\<password></white> <#D7D7D7>to continue.</#D7D7D7>"
+
+unregister:
+  success: "<aqua>Account removed.</aqua> <gray>You can register again at any time.</gray>"
+
+password:
+  too-short: "<red>That password is too short.</red> <gray>Please use a longer password.</gray>"
+  too-long: "<red>That password is too long.</red>"
+  invalid: "<red>That password contains invalid characters.</red>"
+
+auth:
+  not-authenticated: "<red>You need to log in first.</red>"
+  account-locked: "<red>This account is temporarily locked.</red> <gray>Try again later.</gray>"
+  ip-locked: "<red>Your IP is temporarily restricted.</red> <gray>Try again later.</gray>"
+  cooldown: "<red>Please wait</red> <#D7D7D7>{seconds}s</#D7D7D7> <red>before trying again.</red>"
+  info: "<aqua>AuthGuard</aqua> <gray>- secure authentication for your server.</gray>"
+  admin-info: "<gray>Use</gray> <white>/auth help</white> <gray>for admin commands.</gray>"
+  timeout: "<red>Authentication timed out.</red>"
+  players-only: "<red>Only players can use this command.</red>"
+  unknown-subcommand: "<red>Unknown subcommand:</red> <white>{subcommand}</white>"
+  usage: "<gray>Usage:</gray> <white>{usage}</white>"
+
+connection:
+  # Shown on the disconnect screen before a player finishes joining.
+  limit-exceeded: "<red>Too many connections from your IP.</red> <gray>Maximum allowed: {max}.</gray> <gray>Please try again later.</gray>"
+  flood-global: "<red>The server is receiving too many connections.</red> <gray>Please try again in a moment.</gray>"
+  flood-ip: "<red>Too many connection attempts from your IP.</red> <gray>Please slow down and try again.</gray>"
+  flood-interval: "<red>Please wait a moment before connecting again.</red>"
+
+session:
+  revoked: "<red>Your session was revoked.</red> <gray>Please log in again.</gray>"
+  expired: "<red>Your session expired.</red> <gray>Please log in again.</gray>"
+
+error:
+  generic: "<red>Something went wrong.</red> <gray>Please try again.</gray>"
+  no-permission: "<red>You do not have permission to do that.</red>"
+  unknown-command: "<red>Unknown command.</red>"
+  command-disabled: "<red>/{command} is currently disabled.</red>"
+
+admin:
+  help-header: "<aqua>AuthGuard</aqua> <#D7D7D7>admin commands</#D7D7D7>"
+  help-reload: "<white>/auth reload</white> <gray>- reload config and messages</gray>"
+  help-setspawn: "<white>/auth setspawn</white> <gray>- set the auth/waiting spawn to your location</gray>"
+  help-setfallbackspawn: "<white>/auth setfallbackspawn</white> <gray>- set the fallback spawn</gray>"
+  help-status: "<white>/auth status \\<player></white> <gray>- view account/session/lock status</gray>"
+  help-unregister: "<white>/auth unregister \\<player></white> <gray>- remove a player's account</gray>"
+  help-resetpassword: "<white>/auth resetpassword \\<player></white> <gray>- generate a temporary password and force re-login</gray>"
+  help-unlock: "<white>/auth unlock \\<player></white> <gray>- clear lockout and failed attempts</gray>"
+  help-revoke: "<white>/auth revoke \\<player></white> <gray>- revoke remembered sessions</gray>"
+  help-seepassword: "<white>/auth seepassword \\<player></white> <gray>- explain why passwords cannot be viewed</gray>"
+  help-forcepw: "<white>/auth changepassword \\<player> \\<newPassword></white> <gray>- set a new password for a player</gray>"
+  help-changepassword: "<white>/changepassword \\<player> \\<newPassword></white> <gray>- shortcut for the same admin password change</gray>"
+  setspawn: "<aqua>Auth spawn set.</aqua> <gray>Players will wait here before logging in.</gray>"
+  setfallbackspawn: "<aqua>Fallback spawn set.</aqua>"
+  reload: "<aqua>Configuration reloaded.</aqua>"
+  status: "<gray>{player}:</gray> <#D7D7D7>{status}</#D7D7D7>"
+  not-registered: "<red>{player}</red> <gray>is not registered.</gray>"
+  unregistered: "<aqua>Unregistered</aqua> <#D7D7D7>{player}</#D7D7D7><gray>.</gray>"
+  unlocked: "<aqua>Unlocked</aqua> <#D7D7D7>{player}</#D7D7D7><gray>.</gray>"
+  revoked: "<aqua>Revoked sessions for</aqua> <#D7D7D7>{player}</#D7D7D7><gray>.</gray>"
+  account-deleted: "<red>Your account was removed by an administrator.</red>"
+  password-reset: "<aqua>Your password was reset.</aqua> <gray>Temporary password:</gray> <#D7D7D7>{password}</#D7D7D7>"
+  password-reset-sender: "<aqua>Password reset for</aqua> <#D7D7D7>{player}</#D7D7D7><gray>.</gray> <gray>Temporary password:</gray> <#D7D7D7>{password}</#D7D7D7>"
+  password-cannot-view: "<red>Passwords cannot be viewed.</red> <gray>AuthGuard stores only Argon2id hashes. Use</gray> <white>/auth resetpassword \\<player></white> <gray>or</gray> <white>/auth changepassword \\<player> \\<newPassword></white><gray>.</gray>"
+  force-password-changed: "<aqua>Password changed for</aqua> <#D7D7D7>{player}</#D7D7D7><gray>.</gray>"
+  force-password-target: "<aqua>Your password was changed by an administrator.</aqua> <gray>Please log in again.</gray>"
+  notify-locked: "<red>{player}</red> <gray>was temporarily locked out.</gray> <dark_gray>({ip})</dark_gray>"
+
+title:
+  register: "<aqua>AuthGuard</aqua>"
+  login: "<aqua>AuthGuard</aqua>"
+  success: "<aqua>Welcome!</aqua>"
+
+subtitle:
+  register: "<gray>Use</gray> <white>/register \\<password> \\<password></white>"
+  login: "<gray>Use</gray> <white>/login \\<password></white>"
+  success: "<#D7D7D7>You are now authenticated.</#D7D7D7>"

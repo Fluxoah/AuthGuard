@@ -1,0 +1,156 @@
+# AuthGuard configuration
+
+auth:
+  timeout-seconds: 60
+  # Boss bar countdown shown to unauthenticated players.
+  bossbar:
+    enabled: true
+    title: "<aqua>Login required</aqua> <gray>-</gray> <#D7D7D7>{seconds}s left</#D7D7D7>"
+  # Remembered sessions
+  # See sessions section
+
+# Turn individual top-level commands on or off.
+# Disabled commands stay registered but reply with a notice.
+# /changepassword is an admin shortcut for /auth changepassword <player> <newPassword>.
+# It requires authguard.admin.resetpassword; normal players never see or run it.
+# LuckPerms permission nodes for each command are declared in plugin.yml.
+commands:
+  register: true
+  login: true
+  changepassword: true
+  logout: true
+  unregister: true
+  auth: true
+
+password:
+  min-length: 6
+  max-length: 64
+  argon2:
+    memory-kb: 16384
+    iterations: 2
+    parallelism: 1
+
+bruteforce:
+  max-failed-per-account: 5
+  max-failed-per-ip: 10
+  failed-window-seconds: 300
+  account-lockout-seconds: 300
+  ip-lockout-seconds: 600
+  cooldown-base-seconds: 2
+  cooldown-max-seconds: 30
+  registration-spam-window-seconds: 60
+  max-registrations-per-ip: 3
+
+sessions:
+  enabled: true
+  expiry-seconds: 86400
+  ip-match: true
+  # Only enable passwordless remembered sessions on online-mode servers.
+  online-mode-only: true
+
+# Limits how many players can be connected from the same IP at the same time.
+# Use 0 to disable the limit. The default of 10 allows a household or small
+# proxy while still stopping one address from filling every slot.
+connections:
+  max-per-ip: 10
+  # How long a pre-login slot is held if the player never finishes joining.
+  reservation-seconds: 30
+
+# Connection flood / bot protection. These checks run before a player joins,
+# so a bot storm is rejected without loading a player or hitting the database.
+bot-protection:
+  enabled: true
+  # Maximum join attempts allowed across the whole server inside the window.
+  max-connections-global: 50
+  # Maximum join attempts allowed from one IP inside the window.
+  max-connections-per-ip: 20
+  # Sliding window, in seconds, for both limits above.
+  window-seconds: 10
+  # Minimum time between two connections from one IP, in milliseconds.
+  min-interval-millis: 250
+  # When the global limit is crossed, new connections are paused for this long.
+  # Set to 0 to reject only the attempts above the limit.
+  attack-lockout-seconds: 5
+  # Usernames that always skip the flood checks (useful for trusted bots).
+  whitelist: []
+
+spawn:
+  # Where unauthenticated players wait before login/register.
+  # Use any world name (including Multiverse-Core worlds) and coordinates.
+  auth:
+    world: world
+    # When true the Y below is ignored and unauthenticated players are placed on
+    # top of the terrain at X/Z, so nobody ever spawns inside a block.
+    # /auth setspawn writes the exact spot and turns this off.
+    above-ground: true
+    x: 0.0
+    y: 64.0
+    z: 0.0
+    yaw: 0.0
+    pitch: 0.0
+  # Where players go after successful login/register.
+  # mode: last-location = return to where they were before auth (recommended)
+  # mode: coords        = always send to the coordinates below
+  post-auth:
+    mode: last-location
+    world: world
+    x: 0.0
+    y: 64.0
+    z: 0.0
+    yaw: 0.0
+    pitch: 0.0
+  fallback:
+    world: world
+    x: 0.0
+    y: 64.0
+    z: 0.0
+    yaw: 0.0
+    pitch: 0.0
+  first-join:
+    enabled: true
+    world: ""
+    x: 0.0
+    y: 64.0
+    z: 0.0
+    yaw: 0.0
+    pitch: 0.0
+
+restrictions:
+  freeze: true
+  movement: true
+  block-break: true
+  block-place: true
+  interaction: true
+  entity-interaction: true
+  entity-damage: true
+  pvp: true
+  item-drop: true
+  item-pickup: true
+  inventory-interaction: true
+  inventory-open: true
+  chat: true
+  commands: true
+  eating: true
+  containers: true
+  vehicles: true
+  portals: true
+  flight: true
+  disable-flight: true
+  gamemode-adventure: false
+  restore-gamemode: true
+  take-damage: true
+  receiving-damage: true
+  # Stops mobs from targeting players who have not authenticated yet.
+  prevent-targeting: true
+  hide-unauthenticated: false
+  allowed-commands:
+    - register
+    - reg
+    - login
+    - l
+    - auth
+    - authguard
+    - ag
+
+logging:
+  admin-notifications: true

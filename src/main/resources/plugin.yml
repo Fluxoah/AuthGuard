@@ -1,0 +1,105 @@
+name: AuthGuard
+version: ${version}
+main: org.Fluxoah.gatekeeper.Gatekeeper
+api-version: "${apiVersion}"
+folia-supported: ${foliaSupported}
+authors: [Fluxoah]
+softdepend: [LuckPerms]
+description: AuthGuard - secure, lightweight authentication for Paper, Purpur, Spigot, Bukkit and Folia.
+commands:
+  register:
+    description: Register a new account.
+    usage: /register <password> <confirmPassword>
+    aliases: [reg]
+  login:
+    description: Log in to your account.
+    usage: /login <password>
+    aliases: [l]
+  changepassword:
+    description: Change another player's password (admin only).
+    usage: /changepassword <player> <newPassword>
+    permission: authguard.admin.resetpassword
+    aliases: [changepass, cp]
+  logout:
+    description: Log out of your account.
+    usage: /logout
+    aliases: [lo]
+  unregister:
+    description: Delete your account.
+    usage: /unregister
+    aliases: [unreg]
+  auth:
+    description: AuthGuard administration and info.
+    usage: /auth [help|reload|setspawn|setfallbackspawn|status|unregister|resetpassword|changepassword|forcechangepassword|seepassword|unlock|revoke] ...
+    aliases: [authguard, ag]
+permissions:
+  authguard.*:
+    description: Grants every AuthGuard permission, including administration.
+    default: op
+    children:
+      authguard.use: true
+      authguard.bypass: true
+      authguard.admin: true
+  authguard.use:
+    description: Allows use of the player authentication commands (/register, /login, /logout, /unregister).
+    default: true
+    children:
+      authguard.command.register: true
+      authguard.command.login: true
+      authguard.command.logout: true
+      authguard.command.unregister: true
+      authguard.command.auth: true
+  authguard.command.register:
+    description: Allows /register.
+    default: true
+  authguard.command.login:
+    description: Allows /login.
+    default: true
+  authguard.command.logout:
+    description: Allows /logout.
+    default: true
+  authguard.command.unregister:
+    description: Allows /unregister.
+    default: true
+  authguard.command.auth:
+    description: Allows the /auth info command. Admin subcommands still need authguard.admin.* nodes.
+    default: true
+  authguard.bypass:
+    description: Skips authentication entirely. Grant only to trusted accounts (bots, NPCs, build accounts).
+    default: false
+  authguard.admin:
+    description: Full AuthGuard administration. Grants all authguard.admin.* permissions.
+    default: op
+    children:
+      authguard.admin.reload: true
+      authguard.admin.setspawn: true
+      authguard.admin.status: true
+      authguard.admin.unregister: true
+      authguard.admin.resetpassword: true
+      authguard.admin.unlock: true
+      authguard.admin.revoke: true
+      authguard.admin.notify: true
+  authguard.admin.reload:
+    description: Reload AuthGuard configuration (/auth reload).
+    default: op
+  authguard.admin.setspawn:
+    description: Set the authentication and fallback spawns (/auth setspawn, /auth setfallbackspawn).
+    default: op
+  authguard.admin.status:
+    description: View account status (/auth status).
+    default: op
+  authguard.admin.unregister:
+    description: Unregister another player (/auth unregister).
+    default: op
+  authguard.admin.resetpassword:
+    description: Reset or change another player's password (/auth resetpassword, /auth changepassword, /changepassword).
+    default: op
+  authguard.admin.unlock:
+    description: Unlock a locked account or IP (/auth unlock).
+    default: op
+  authguard.admin.revoke:
+    description: Revoke a player's remembered sessions (/auth revoke).
+    default: op
+  authguard.admin.notify:
+    description: Receive in-game alerts about failed logins and lockouts.
+    default: op
