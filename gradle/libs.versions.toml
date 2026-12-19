@@ -1,0 +1,61 @@
+[versions]
+kotlin = "2.5.0"
+shadow = "9.6.1"
+junit = "5.10.1"
+junit-platform = "1.10.1"
+mockbukkit = "3.133.2"
+jetbrains-annotations = "24.1.0"
+slf4j = "2.0.20"
+
+spigot-floor = "1.21-R0.1-SNAPSHOT"
+
+paper-v12111 = "1.21.11-R0.1-SNAPSHOT"
+paper-v2612 = "26.1.2.build.74-stable"
+paper-v262 = "26.2.build.135-stable"
+paper-v263 = "26.3.build.273-stable"
+
+purpur-v2612 = "26.1.2.build.2592-stable"
+purpur-v262 = "26.2.build.2633-stable"
+purpur-v263 = "26.3.build.2662-stable"
+
+folia-v12111 = "1.21.11-R0.1-SNAPSHOT"
+folia-v2612 = "26.1.2.build.8-stable"
+folia-v262 = "26.2.build.7-beta"
+folia-v263 = "26.3.build.30-stable"
+
+velocity-api = "4.3.2-20261211.052218-13"
+
+[libraries]
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+
+spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "spigot-floor" }
+
+paper-api-v12111 = { module = "io.papermc.paper:paper-api", version.ref = "paper-v12111" }
+paper-api-v2612 = { module = "io.papermc.paper:paper-api", version.ref = "paper-v2612" }
+paper-api-v262 = { module = "io.papermc.paper:paper-api", version.ref = "paper-v262" }
+paper-api-v263 = { module = "io.papermc.paper:paper-api", version.ref = "paper-v263" }
+
+purpur-api-v2612 = { module = "org.purpurmc.purpur:purpur-api", version.ref = "purpur-v2612" }
+purpur-api-v262 = { module = "org.purpurmc.purpur:purpur-api", version.ref = "purpur-v262" }
+purpur-api-v263 = { module = "org.purpurmc.purpur:purpur-api", version.ref = "purpur-v263" }
+
+folia-api-v12111 = { module = "dev.folia:folia-api", version.ref = "folia-v12111" }
+folia-api-v2612 = { module = "dev.folia:folia-api", version.ref = "folia-v2612" }
+folia-api-v262 = { module = "dev.folia:folia-api", version.ref = "folia-v262" }
+folia-api-v263 = { module = "dev.folia:folia-api", version.ref = "folia-v263" }
+
+velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity-api" }
+gson = { module = "com.google.code.gson:gson", version = "2.15.0" }
+adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version = "5.2.0" }
+adventure-plain = { module = "net.kyori:adventure-text-serializer-plain", version = "5.2.0" }
+guice = { module = "com.google.inject:guice", version = "7.0.0" }
+
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform" }
+mockbukkit = { module = "com.github.seeseemelk:MockBukkit-v1.21", version.ref = "mockbukkit" }
+
+[plugins]
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

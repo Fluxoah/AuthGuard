@@ -1,0 +1,39 @@
+# Gradle
+.gradle/
+build/
+out/
+bin/
+.kotlin/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime and local test servers
+run/
+logs/
+plugins/
+*.log
+*.hprof
+hs_err_pid*
+.local-server-tests/
+server-jars/
+
+# Local protocol client
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Local tools
+.freebuff/

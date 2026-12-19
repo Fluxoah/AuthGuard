@@ -1,0 +1,12 @@
+{
+  "id": "authguard",
+  "name": "AuthGuard",
+  "version": "${version}",
+  "description": "Proxy-side authentication routing and restrictions for AuthGuard.",
+  "url": "https://github.com/Fluxoah/AuthGuard",
+  "authors": [
+    "Fluxoah"
+  ],
+  "dependencies": [],
+  "main": "org.Fluxoah.gatekeeper.velocity.AuthGuardVelocityPlugin"
+}
