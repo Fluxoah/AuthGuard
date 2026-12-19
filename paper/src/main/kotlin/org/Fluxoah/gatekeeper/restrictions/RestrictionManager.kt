@@ -28,30 +28,50 @@ class RestrictionManager(private val plugin: Gatekeeper) {
     fun markUnauthenticated(p: Player?) {
         if (p == null) return
         val id = p.uniqueId
-        if (unauth.contains(id)) return
-        val state = State().apply {
-            walkSpeed = p.walkSpeed
-            flySpeed = p.flySpeed
-            allowFlight = p.allowFlight
-            flying = p.isFlying
-            invulnerable = p.isInvulnerable
-            gameMode = p.gameMode
+        if (unauth.contains(id)) {
+            // Re-apply on the owning region so Folia does not miss invulnerability
+            // or movement restrictions after a teleport.
+            runForPlayer(p) { if (p.isOnline && unauth.contains(id)) applyRestrictions(p) }
+            return
         }
-        saved[id] = state
-        unauth.add(id)
-        applyRestrictions(p)
+        // Mark immediately so listeners block right away.
+        if (!unauth.add(id)) return
+        runForPlayer(p) {
+            if (!p.isOnline) return@runForPlayer
+            if (!unauth.contains(id)) return@runForPlayer
+            if (saved.containsKey(id)) {
+                applyRestrictions(p)
+                return@runForPlayer
+            }
+            val state = State().apply {
+                walkSpeed = p.walkSpeed
+                flySpeed = p.flySpeed
+                allowFlight = p.allowFlight
+                flying = p.isFlying
+                invulnerable = p.isInvulnerable
+                gameMode = p.gameMode
+            }
+            if (unauth.contains(id)) {
+                saved.putIfAbsent(id, state)
+                applyRestrictions(p)
+            }
+        }
     }
 
     fun markAuthenticated(p: Player?) {
         if (p == null) return
         val id = p.uniqueId
         val wasUnauth = unauth.remove(id)
-        val state = saved.remove(id)
-        if (state != null) {
-            restore(p, state)
-            return
-        }
-        if (wasUnauth) {
+        if (!wasUnauth && !saved.containsKey(id)) return
+        runForPlayer(p) {
+            if (!p.isOnline) return@runForPlayer
+            // If the player became unauthenticated again before this ran, keep the new state.
+            if (unauth.contains(id)) return@runForPlayer
+            val state = saved.remove(id)
+            if (state != null) {
+                restore(p, state)
+                return@runForPlayer
+            }
             // Failsafe: never leave a player stuck in restricted state.
             try {
                 p.isInvulnerable = false
@@ -66,6 +86,10 @@ class RestrictionManager(private val plugin: Gatekeeper) {
             } catch (_: Exception) {
             }
         }
+    }
+
+    private fun runForPlayer(p: Player, task: Runnable) {
+        if (plugin.scheduler.isFolia()) plugin.scheduler.runAt(p.location, task) else task.run()
     }
 
     private fun applyRestrictions(p: Player) {

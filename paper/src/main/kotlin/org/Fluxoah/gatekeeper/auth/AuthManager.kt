@@ -119,6 +119,10 @@ class AuthManager(val plugin: Gatekeeper) : Listener {
                 if (isPending(p) || restrictions.isUnauthenticated(p)) {
                     spawns.clearPlatform(p)
                     restrictions.markAuthenticated(p)
+                } else {
+                    // Safety: never leave stale restriction state behind after a reload/disable.
+                    p.isInvulnerable = false
+                    try { p.isCollidable = true } catch (_: Throwable) {}
                 }
                 applyUnhide(p)
             } catch (_: Exception) {
@@ -371,11 +375,13 @@ class AuthManager(val plugin: Gatekeeper) : Listener {
                         if (!p.isOnline) return@Runnable
                         p.fallDistance = 0f
                         p.velocity = Vector(0, 0, 0)
+                        if (isAuthenticated(p)) restrictions.markAuthenticated(p)
                     })
                 }, ticks("auth.post-auth-settle-ticks", 5))
             }, ticks("auth.post-auth-teleport-delay-ticks", 2))
         } else {
             spawns.clearPlatform(p)
+            if (p.isOnline && isAuthenticated(p)) restrictions.markAuthenticated(p)
         }
 
         // messages (deferred so they land after the join message)
@@ -441,6 +447,7 @@ class AuthManager(val plugin: Gatekeeper) : Listener {
                     p.fallDistance = 0f
                     p.velocity = Vector(0, 0, 0)
                     spawns.ensurePlatform(p)
+                    restrictions.markUnauthenticated(p)
                 })
             }, ticks("auth.auth-spawn-retry-ticks", 2))
             plugin.scheduler.runGlobalLater({
@@ -448,6 +455,7 @@ class AuthManager(val plugin: Gatekeeper) : Listener {
                     if (!p.isOnline || !restrictions.isUnauthenticated(p)) return@Runnable
                     p.fallDistance = 0f
                     spawns.ensurePlatform(p)
+                    restrictions.markUnauthenticated(p)
                 })
             }, ticks("auth.auth-spawn-settle-ticks", 20))
         }, ticks("auth.auth-spawn-delay-ticks", 2))
