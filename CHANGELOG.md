@@ -3,6 +3,14 @@
 All notable changes to AuthGuard are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-19
+
+### Fixes
+
+- Post-auth invulnerability no longer gets stuck: restriction state is restored on the owning player
+  region thread (Folia-safe) and re-applied after auth/post-login teleports, so authenticated players
+  can take damage normally again.
+
 ## 1.0.0 - 2026-12-13
 
 Initial release. AuthGuard ships as one universal server jar plus an optional Velocity companion,
@@ -80,7 +88,6 @@ both versioned from a single central version.
 - Backend plugin messages with trailing bytes are rejected, and unknown Velocity config keys now
   survive a rewrite.
 - Added `scripts/verify-jars.py` to check every shipped jar, descriptor, resource and shaded class.
-- Fixed post-login damage protection getting stuck: restriction restore now runs on the owning player region thread (Folia-safe) and is re-applied after auth-spawn teleport settles.
 
 ### Notes
 
